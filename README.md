@@ -21,6 +21,8 @@ At most 14 shallow finger presses over five rounds, 35% of readings missing, 3% 
 
 Spread saves eight touches for the final three probes. Its gain over the sparse code was 7.29 percentage points (paired 95% bootstrap interval 5.42 to 9.21). The interval for spread minus entropy includes zero. A separate 2,400-world diagnostic reduced success from 84.46% to 72.54% when the policy replayed probes from another world matched by goal size.
 
+A separate mechanical test varied key positions, spring constants, damping and motor gains over four times the nominal ranges. Under five four-finger probes, the contact guard reduced premature activation from 9.44% with retuned amplitudes to 3.89% and raised task success from 76.33% to 84.22%. Outside the two mechanical stress tests, the chosen chord determined physical success in all 89,400 runs.
+
 The frozen Astra program succeeded 726 times with an incorrect maximum-posterior wiring estimate. It can assign high probability to the right chord while several wirings remain plausible. The 26.56-second video includes both a success and a failure of the four-key active policy.
 
 ## Run without private assets

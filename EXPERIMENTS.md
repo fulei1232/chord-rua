@@ -49,4 +49,6 @@ A shallow response uses the mean of the last 20 hold samples at a 3 mm threshold
 
 ## Scope
 
+For reproducibility, the runner passes an offset seed to policies. A random baseline uses it for sampling. The replay control uses it to select donor trials. No supplied policy computes wiring or noise from seeds. Do not expose simulator seeds to untrusted policies. The current harness assumes trusted code.
+
 The task was built to make sensing and inference measurable. It uses a known one-to-one prior and a calibrated workcell. The controller has privileged knowledge of the key geometry and a contact indicator. The inference model assumes intended presses succeed and the prior and nominal channel match the test generator. The apparatus omits self-collision, free-base motion, vision and communication latency. Results do not establish performance on real panels, unseen mechanisms or standard visual benchmarks.

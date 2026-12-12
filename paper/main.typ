@@ -43,7 +43,7 @@
 #v(1mm)
 #set text(size:11.6pt)
 #set par(leading:.63em)
-A robot operating unfamiliar controls may need to learn only which keys produce the requested effect. We study an eight-key panel with a hidden one-to-one wiring, noisy lamp readings and a penalty for premature activation. A robot-use agent can probe several keys at once before committing to a single chord. We group possible wirings by their required chord and score probes with a truncated pairwise bound on decision error. In 2,400 paired MuJoCo trials with 35% missing readings and 3% flips among visible readings, five four-finger probes achieved 89.7% success, compared with 85.0% for a fixed parity code and 89.5% for an adaptive entropy baseline. Two live GPT-6.3 Astra coding sessions motivated a follow-up under a 14-touch cap. On 2,400 new trials, redistributing touches across probes raised success from 79.9% to 85.6%. Replaying another trial's probe sequence reduced success by 11.9 percentage points on a separate diagnostic split. A contact-triggered limit also reduced premature activation under mechanical variation. The results support adapting the probe sequence to feedback. Several adaptive scoring rules performed similarly. These tests use a calibrated fixture and discrete sensor readings.
+A robot operating unfamiliar controls may need to learn only which keys produce the requested effect. We study an eight-key panel with a hidden one-to-one wiring, noisy lamp readings and a penalty for premature activation. A robot-use agent can probe several keys at once before committing to a single chord. We group possible wirings by their required chord and score probes with a truncated pairwise bound on decision error. In 2,400 paired MuJoCo trials with 35% missing readings and 3% flips among visible readings, five four-finger probes achieved 89.7% success, compared with 85.0% for a fixed parity code and 89.5% for an adaptive entropy baseline. Two live GPT-6.3 Astra coding sessions motivated a follow-up under a 14-touch cap. On 2,400 new trials, a schedule that adapted after two probes achieved 85.6% success versus 79.9% for a different schedule that adapted after three. Replaying another trial's probe sequence reduced success by 11.9 percentage points on a separate diagnostic split. At four times nominal mechanical variation, a contact-triggered limit reduced premature activation from 9.4% with retuned fixed amplitudes to 3.9%. The results support adapting the probe sequence to feedback. Several adaptive scoring rules performed similarly. These tests use a calibrated fixture and discrete sensor readings.
 #v(4mm)
 #entry[
   #flag[RESEARCH MATERIALS] #v(2pt)
@@ -63,7 +63,7 @@ A robot operating unfamiliar controls may need to learn only which keys produce 
   [3],[4  5  6  7],[`1?011010`],[0  4  7],[43.81%],
   [4],[1  3  4  6],[`0011?011`],[0  5  7],[99.68%],
   [5],[1  2  5  6],[`?01??1?0`],[0  5  7],[99.79%]))
-#small[Each row shows the agent's best estimate for lighting A, B and E after that probe. A question mark denotes a missing reading. The fourth probe changes the decision from keys 0, 4 and 7 to keys 0, 5 and 7. The policy still spends its full budget. A zero records a visible lamp that was off.]
+#small[Each row shows the agent's best estimate for lighting A, B and E after that probe. A question mark denotes a missing reading. The fourth probe changes the decision from keys 0, 4 and 7 to keys 0, 5 and 7. The policy still spends its full budget. A zero is a visible off reading.]
 #v(1mm)
 == A failure under the same policy
 In trial 10,009 the requested lamps were A, C and G. After five probes the most probable chord still had only 46.8% posterior mass. The policy pressed keys 1, 3 and 5, lighting C, G and H. Key 7 would have replaced H with A. A fixed probe budget forces a decision even when uncertainty remains high.
@@ -107,11 +107,11 @@ In trial 10,009 the requested lamps were A, C and G. After five probes the most 
 
 We ran two separate GPT-6.3 Astra coding sessions on the same batch of 24 natural-language requests. Each session issued five batches of shallow actions and a sixth batch of deep chords. The interface returned eight noisy bits per world, with explicit missing entries. A session could write and run code between batches. We instructed the agents to use only the interface and their own scripts, plus the inference library for one session. This restriction relied on compliance with instructions. Both sessions parsed all 24 target sets correctly.
 
-The session with the focus tool solved 19 requests. The other wrote a planner and solved 22. The two sessions shared a limit of 14 touches per world. With just one session per condition, this comparison motivated another experiment. It cannot estimate the effect of providing a tool.
+The session with the focus tool solved 19 requests. The other wrote a planner and solved 22. Each session had a limit of 14 touches per world. With just one session per condition, this comparison motivated another experiment. It cannot estimate the effect of providing a tool.
 
 == Reserving touches for later probes
 
-The independently written Astra program started with masks 7 and 25. They partition the keys into groups of one, two, two and three. It then combined information about the goal chord with response entropy, and evaluated the expected probability of a correct chord for the final probe. Its last two probes could vary in size. The program enumerated ternary lamp responses and averaged 13.88 touches in the follow-up. It merged probe candidates related by exchanges of keys with identical histories. For intermediate decisions it omitted rows and columns of the joint table of chords and responses with marginal mass below $10^(-7)$. It used the full table for the last probe.
+The independently written Astra program started with masks 7 and 25. They partition the keys into groups of one, two, two and three. It then combined information about the goal chord with response entropy, and evaluated the expected probability of a correct chord for the final probe. Its last two probes could vary in size. The program enumerated ternary lamp responses and averaged 13.88 touches in the follow-up. It merged probe candidates related by exchanges of keys with identical histories. For intermediate decisions it omitted rows and columns in the joint table of chords and noiseless lamp patterns with marginal mass at or below $10^(-7)$. It used the full table for the last probe.
 
 We tested eight schedules for each of two scoring rules on 900 development worlds with ideal press execution. The selected schedule, spread, starts with the same two masks and allocates three, three and two touches to the remaining rounds. It scores all masks of each required size by the pairwise rule. This reserves eight touches for adaptive probes, compared with two for focus.
 
@@ -133,7 +133,7 @@ We replayed the first 300 follow-up histories in a single process, randomizing m
 
 #include "chapters/05_discussion.typ"
 == Conclusion
-With the same five rounds and 14 touches, keeping more touches for feedback improved the chance of pressing the right chord. Joint decoding helped under missing readings, and local contact control reduced premature activation. The separate wiring and success scores show why recovering every connection can be a misleading objective for a single request.
+At five rounds and 14 touches, spread outperformed focus. The schedules differ in initial masks, when adaptation begins and the sizes of later probes. The replay experiment isolates the benefit of using the current history. Joint decoding helped under missing readings, and local contact control reduced premature activation. A correct goal chord can suffice even when the most probable wiring is wrong.
 #pagebreak()
 #flag[REPRODUCIBILITY]
 #v(2pt)
@@ -142,6 +142,8 @@ With the same five rounds and 14 touches, keeping more touches for feedback impr
   Across ten suites, the data contain 103,200 scored simulations on 13,200 distinct world seeds. A world recurs under multiple policies. The 48 live case trajectories are separate. Main, milder noise, clean readout, probe budget, adjacent outage, moderate shift, severe shift and open fixture suites used 2,400, 900, 300, 900, 900, 1,200, 900 and 900 worlds respectively. The schedule follow-up and replay diagnostic each used 2,400 further worlds.
 
   The initial eight suites used 19 workers. The follow-up used 17, and the replay diagnostic used 12. Each simulator instance uses the implicitfast integrator and keeps the hands in a calibrated pose from the start. We disabled collisions other than contacts between non-thumb finger meshes and keys. The committed pose is never imposed on the keys. The task includes no approach motion, visual localization or balance test. Per-episode logs contain the probe masks, noisy readings, decision, peak probe depth and hold outcome.
+
+  The simulator passed an offset seed for randomization and replay pairing. The supplied policies never used it to reconstruct wiring. This harness requires trusted code. A competition open to external submissions would need to withhold simulator seeds and isolate access to state.
 ]
 #v(3mm)
 #block[
