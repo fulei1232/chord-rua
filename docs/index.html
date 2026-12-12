@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChordRUA · Two hands, eight keys</title>
+<meta name="description" content="What should a robot test before it presses? A simulation study of dexterous robot-use agents. Try the interactive eight-key panel.">
+<meta property="og:image" content="https://fulei1232.github.io/chord-rua/trace.jpg">
+<meta property="og:title" content="ChordRUA · Two hands, eight keys">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="32" height="32" alt="">ChordRUA</a>
+<div class="navlinks"><a href="#experiment" data-zh="交互实验">Try it</a><a href="#results" data-zh="实验结果">Results</a>
+<a href="ChordRUA.pdf" data-zh="论文 ↗">Paper ↗</a><a href="https://github.com/fulei1232/chord-rua">GitHub ↗</a>
+<button id="lang">中文</button></div></div></nav>
+<main id="top" class="wrap">
+<header>
+<div class="eyebrow"><i></i><span data-zh="机器人智能体  /  MuJoCo 仿真  /  2026.12">Robot-use agents &nbsp; / &nbsp; MuJoCo simulation &nbsp; / &nbsp; Dec 2026</span></div>
+<h1 data-zh="两只手，八个键。<br><em>哪几个该一起按？</em>">Two hands, eight keys.<br><em>Which ones light the right lamps?</em></h1>
+<p class="intro" data-zh="每次实验都重新打乱按键与指示灯的接线。机器人有五次浅按机会，每次可以同时按多个键。部分读数会丢失或出错。最后，它只能深按一次。">We shuffle the wiring between eight keys and eight lamps. A robot gets five shallow probes, each using up to four fingers. Some readings go missing or flip. Then the robot gets one deep press.</p>
+<div class="actions"><a class="primary" href="#experiment" data-zh="试试你会怎么按 ↓">Try the panel ↓</a><a class="ghost" href="ChordRUA.pdf" data-zh="阅读论文 PDF ↗">Read the paper ↗</a></div>
+</header>
+<figure class="film"><video controls muted playsinline preload="metadata" poster="trace.jpg" width="1440" height="810" src="chordrua.mp4" aria-label="MuJoCo replay, success and failure"></video>
+<figcaption><b data-zh="仿真回放  /  26.56 秒">MuJoCo replay &nbsp; / &nbsp; 26.56 s</b><span data-zh="先看一次成功，再看一次失败。四倍慢放，读数时定格。">One success and one miss. Quarter speed with pauses at readout.</span></figcaption></figure>
+<section id="experiment">
+<span class="eyebrow" data-zh="01  /  交互实验">01 &nbsp; / &nbsp; Interactive experiment</span>
+<h2 data-zh="目标是点亮指定的灯。">Find the chord.</h2>
+<p data-zh="选一到四个按键，然后浅按。每个键只控制一盏灯。你有五轮、总共 14 次单指浅按。也可以每轮让算法选键。最后用一次深按点亮目标灯，其他灯必须熄灭。">Select one to four keys, then probe. Each key drives one lamp. Spend up to 14 finger touches across five rounds, or ask the policy to probe. Finish by lighting exactly the target lamps.</p>
+<div class="lab">
+<div class="topline"><span id="budget"></span><div><label><input type="checkbox" id="noise" checked><span data-zh="读数噪声">Noisy readings</span></label><button id="reset" data-zh="重新接线 ↻">Rewire ↻</button></div></div>
+<div class="board">
+<div class="keysArea">
+<div class="eyebrow" data-zh="目标灯">Target lamps</div>
+<div class="lampRow" id="target"></div>
+<div class="eyebrow" data-zh="按键">Keys</div>
+<div id="keys" class="lampRow"></div>
+<div class="controls"><button id="play" data-zh="浅按">Probe</button><button id="auto" data-zh="算法试按">Policy probe</button><button id="commit" data-zh="深按提交">Commit</button></div>
+<div role="status" aria-live="polite" id="message"></div>
+</div>
+<div class="history">
+<div class="eyebrow" data-zh="浅按历史">Probe history</div>
+<div id="history"></div>
+<div class="legend"><span><i></i><span data-zh="亮">On</span></span><span><i></i><span data-zh="灭">Off</span></span><span><b>?</b> <span data-zh="缺失">Missing</span></span></div>
+</div>
+</div>
+<div class="recommend"><span id="hint"></span><button id="select" data-zh="选中建议组合">Select suggestion</button></div>
+</div>
+<p class="note" data-zh="浏览器只模拟接线和读数，假设按键都能准确按下。开启噪声后，35% 的读数丢失，其余读数有 3% 翻转。算法采用 spread 策略，手动操作改变预算后会相应调整。建议概率来自全部 40,320 种接线的后验。">This browser model assumes perfect key travel. With noise on, 35% of readings go missing and 3% of the rest flip. The spread policy adjusts its touch schedule if you intervene. Suggestions sum probabilities across all 40,320 wirings.</p>
+</section>
+<section id="results">
+<span class="eyebrow" data-zh="02  /  配对仿真">02 &nbsp; / &nbsp; Paired simulations</span>
+<h2 data-zh="把更多触键次数留到后面。">Save touches for later.</h2>
+<p data-zh="同样是五轮、14 次浅按，前三轮就用掉 12 次的 focus 策略，在后续测试中成功率为 79.9%。spread 前两轮仅用六次，余下八次可以根据读数分配，成功率达到 85.6%。同样节奏下，按熵选键的策略达到 85.9%。">In the follow-up, focus spent 12 of its 14 touches in the first three rounds and succeeded 79.9% of the time. Spread spent six in the first two rounds and saved eight for feedback. It reached 85.6%. Entropy scoring with the same schedule reached 85.9%.</p>
+<div class="chart" id="chart"></div>
+<p class="note" data-zh="每种方法 2,400 个相同的仿真场景，最多 14 次单指浅按。连线两端分别是完整接线识别率和任务成功率。括号给出成功率的 95% Wilson 区间。">The same 2,400 worlds per method, with at most 14 shallow touches. The line joins full wiring recovery and task success. Parentheses give 95% Wilson intervals for success.</p>
+<div class="findings">
+<article><strong>+11.92 <small data-zh="个百分点">pp</small></strong><h3 data-zh="当场调整的价值">Adapting to this panel</h3><p data-zh="另取 2,400 个场景，按当前读数试探的成功率为 84.46%。照搬另一个目标灯数量相同的场景所用的试探序列，只有 72.54%。配对差值的 95% 区间为 10.00 至 13.79 个百分点。">On a fresh diagnostic split, spread reached 84.46% versus 72.54% when replaying another world's probes, matched by goal size. The paired 95% interval spans 10.00 to 13.79 points.</p></article>
+<article><strong>1.55 <small>ms</small></strong><h3 data-zh="五次试探和最终选择">Five probes and a decision</h3><p data-zh="在 300 条历史记录上，spread 决策的 CPU 耗时中位数为 1.55 毫秒，Astra 自编程序为 179.07 毫秒。只计冻结程序，不计语言模型推理、仿真或机器人的动作时间。">On 300 histories, spread used a median 1.55 ms of CPU time versus 179.07 ms for the Astra program. These timings exclude model inference, physics and motion.</p></article>
+</div>
+</section>
+<section class="scope">
+<div><span class="eyebrow" data-zh="03  /  机械误差">03 &nbsp; / &nbsp; Contact control</span>
+<h2 data-zh="轻按，别误触。">How deep is too deep?</h2><p data-zh="试探时任何按键下沉 12 毫米就算失败。机械参数扰动范围放大四倍时，固定幅度的误触率为 41.4%，把幅度调低 10% 后为 9.4%，而按首次接触角度限制手指行程后为 3.9%。">A probe fails the trial if any key travels 12 mm. At four times the nominal mechanical variation, premature activation fell from 41.4% with fixed amplitude to 9.4% after retuning and 3.9% with a contact-triggered limit.</p></div>
+<img src="hands.jpg" width="960" height="540" alt="Simulated Revo2 fingers depressing three keys"></section>
+<section><span class="eyebrow" data-zh="04  /  复现">04 &nbsp; / &nbsp; Reproduction</span><h2 data-zh="哪些结果可以复现？">What was tested?</h2>
+<p data-zh="共 13,200 个场景种子、103,200 条计分轨迹。主体实验运行冻结程序，另有两个 GPT-6.3 Astra 在线编程会话，各操作同一批 24 个指令场景。机器人固定躯干，手位已校准，算法读取离散灯号。尚未验证真实硬件和相机识别。">The study includes 103,200 scored simulations across 13,200 world seeds. The main experiments use frozen programs. Two separate GPT-6.3 Astra sessions operated the same batch of 24 instructions. The torso was fixed, hand poses were calibrated and readings were discrete. Real hardware and camera perception remain untested.</p>
+<p data-zh="仓库提供可直接运行的双排手指仿真夹具、全部原始记录和分析。要重跑 Omni 实验，需单独提供 Revo2 机器人模型及网格文件。">The repository includes a runnable two-bank finger fixture, all scored logs and the analysis. Running the Omni trials requires the separately supplied Revo2 model and meshes.</p>
+<div class="actions"><a class="primary" href="https://github.com/fulei1232/chord-rua" data-zh="代码与复现步骤 ↗">Code and instructions ↗</a><a class="ghost" href="summary.csv" data-zh="结果表 CSV">Results CSV</a><a class="ghost" href="https://github.com/fulei1232/chord-rua/blob/main/SURVEY.zh.md" data-zh="中文调研 ↗">中文调研 ↗</a></div></section>
+</main><footer class="wrap">ChordRUA &nbsp; · &nbsp; <span data-zh="仿真研究预印本，尚未同行评审">Simulation preprint, not peer reviewed</span><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+<script src="data.js"></script><script src="lab.js"></script>
+</body></html>

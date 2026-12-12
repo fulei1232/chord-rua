@@ -1,0 +1,4 @@
+-r requirements.txt
+matplotlib==3.11.2
+pillow==12.3.0
+typst==0.15.2
